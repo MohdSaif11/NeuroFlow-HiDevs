@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+
+# Node
+node_modules/
+
+# Databases
+*.db
+
+# Vector stores
+chroma/
+
+# MLflow
+mlruns/
+
+# OS
+.DS_Store
+Thumbs.db
