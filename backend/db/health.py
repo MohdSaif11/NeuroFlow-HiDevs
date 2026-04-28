@@ -1,6 +1,6 @@
-from backend.db.pool import pool
+from db.pool import pool
 import redis.asyncio as redis
-from backend.config import settings
+from config import settings
 
 async def check_postgres():
     try:

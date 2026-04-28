@@ -1,21 +1,15 @@
-version: "3.9"
-
 services:
   postgres:
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: neuroflow
       POSTGRES_USER: neuroflow
-      POSTGRES_PASSWORD: neuroflow123
+      POSTGRES_PASSWORD: neuroflow
+    ports:
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init:/docker-entrypoint-initdb.d
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "neuroflow"]
-      interval: 5s
-      retries: 5
 
   redis:
     image: redis:7-alpine
@@ -25,25 +19,15 @@ services:
 
   mlflow:
     image: ghcr.io/mlflow/mlflow:latest
-    command: mlflow server --host 0.0.0.0 --port 5000
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri postgresql://neuroflow:neuroflow@postgres:5432/neuroflow
     ports:
       - "5000:5000"
-
-  api:
-    build: ../backend
-    ports:
-      - "8000:8000"
     depends_on:
       - postgres
-      - redis
-      - mlflow
-
-  worker:
-    build: ../backend
-    command: python -m worker
-    depends_on:
-      - postgres
-      - redis
 
   jaeger:
     image: jaegertracing/all-in-one:latest
