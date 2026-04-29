@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = 5432
 
-    REDIS_PASSWORD: str
+    REDIS_PASSWORD: str = "redis123"
     REDIS_HOST: str = "localhost"
     REDIS_PORT: int = 6379
 

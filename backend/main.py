@@ -3,10 +3,12 @@ from contextlib import asynccontextmanager
 import asyncpg
 import redis.asyncio as redis
 import httpx
+from api.ingest import router as ingest_router
 
-from config import settings
-
-app = FastAPI()
+# ✅ TEMP settings (since config not used)
+POSTGRES_URL = "postgresql://neuroflow:neuroflow@localhost:5432/neuroflow"
+REDIS_URL = "redis://:redis123@localhost:6379"
+MLFLOW_URL = "http://localhost:5000"
 
 # Global connections
 pg_pool = None
@@ -18,10 +20,10 @@ async def lifespan(app: FastAPI):
     global pg_pool, redis_client
 
     # Connect Postgres
-    pg_pool = await asyncpg.create_pool(settings.postgres_url)
+    pg_pool = await asyncpg.create_pool(POSTGRES_URL)
 
     # Connect Redis
-    redis_client = redis.from_url(settings.redis_url)
+    redis_client = redis.from_url(REDIS_URL)
 
     yield
 
@@ -30,7 +32,11 @@ async def lifespan(app: FastAPI):
     await redis_client.close()
 
 
-app.router.lifespan_context = lifespan
+# ✅ CREATE app FIRST
+app = FastAPI(lifespan=lifespan)
+
+# ✅ THEN include router
+app.include_router(ingest_router)
 
 
 # ---------------- HEALTH CHECK ---------------- #
@@ -55,10 +61,15 @@ async def check_redis():
 async def check_mlflow():
     try:
         async with httpx.AsyncClient() as client:
-            res = await client.get(settings.MLFLOW_URL)
+            res = await client.get(MLFLOW_URL)
             return res.status_code == 200
     except:
         return False
+
+
+@app.get("/")
+def root():
+    return {"message": "API working"}
 
 
 @app.get("/health")
@@ -71,3 +82,4 @@ async def health():
             "mlflow": await check_mlflow(),
         },
     }
+
